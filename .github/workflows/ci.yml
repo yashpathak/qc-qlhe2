@@ -1,0 +1,23 @@
+name: CI — qc-qlhe2 (Pure Rust PQC Tunnel)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run unit tests (default)
+        run: cargo test --release
+      - name: Run full NIST FIPS 203/204/205 + X25519 tests
+        run: cargo test --features fips-pqc --release
+      - name: Build release CLI binary & run real TCP reverse-tunnel selftest
+        run: |
+          cargo build --release --features fips-pqc --bin qc-qlhe2-tunnel
+          ./target/release/qc-qlhe2-tunnel status
+          ./target/release/qc-qlhe2-tunnel selftest

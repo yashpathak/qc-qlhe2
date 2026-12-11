@@ -1,0 +1,38 @@
+[package]
+name = "qc-qlhe2"
+version = "0.4.0"
+edition = "2021"
+rust-version = "1.89"
+authors = ["Yash K Pathak <pathaky69@gmail.com>"]
+license = "Apache-2.0 OR MIT"
+readme = "README.md"
+homepage = "https://quantumchain.uk"
+repository = "https://github.com/yashpathak/qc-qlhe2"
+description = "Pure-Rust code-attested post-quantum reverse tunnel (ML-KEM-1024 + X25519, ML-DSA-87 + SLH-DSA-SHA2-256s, .qcn code-seal interlock, zero unsafe code)"
+keywords = ["post-quantum", "cryptography", "ml-kem", "tunnel", "security"]
+categories = ["cryptography", "network-programming", "command-line-utilities"]
+
+[features]
+default = []
+# Pure-Rust NIST FIPS 203 (ML-KEM-1024), FIPS 204 (ML-DSA-87), and FIPS 205 (SLH-DSA-SHA2-256s)
+# Paired with constant-time X25519 (x25519-dalek) for zero-mock hybrid security until NIST FIPS 207 (HQC) finalizes.
+fips-pqc = ["dep:fips203", "dep:fips204", "dep:fips205"]
+
+[dependencies]
+aes-gcm = "0.10"
+getrandom = "0.2"
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+x25519-dalek = { version = "2", features = ["static_secrets", "zeroize"] }
+zeroize = { version = "1", features = ["zeroize_derive"] }
+
+# Optional pure-Rust FIPS PQC adapters (enabled via `--features fips-pqc`)
+fips203 = { version = "0.5", optional = true }
+fips204 = { version = "0.5", optional = true }
+fips205 = { version = "0.5", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
